@@ -1,4 +1,4 @@
-package main.java.ro.proiect.amenzi.repository;
+package main.java.ro.proiect.amenzi;
 
 import main.java.ro.proiect.amenzi.model.*;
 import main.java.ro.proiect.amenzi.model.enums.TipContraventie;
@@ -30,7 +30,7 @@ public class DataInitializer {
         for (int i = 0; i < 7; i++) {
             int idContravenient = 100 + i;
             String email = prenume[i].toLowerCase() + "." + nume[i].toLowerCase() + "@gmail.com";
-            String cnp = "1900101" + (100000 + i * 73);
+            String cnp = "1" + i;
 
             Contravenient c = new Contravenient(
                     idContravenient, email, "parola" + i, cnp, nume[i], prenume[i], "Str. Libertatii nr. " + (i + 10) + ", " + orase[i]
@@ -40,7 +40,7 @@ public class DataInitializer {
             int numarAmenzi = (i % 2 == 0) ? 2 : 3;
             for (int j = 0; j < numarAmenzi; j++) {
                 int idAmenda = (i + 1) * 10 + j;
-                double suma = 200 + (j * 150) + (i * 50);
+                double suma = 500 + (j * 150) + (i * 50);
 
                 // Variem tipurile de contraventie
                 TipContraventie tip = TipContraventie.values()[(i + j) % 4];
@@ -51,7 +51,7 @@ public class DataInitializer {
                 Amenda amenda = new Amenda(
                         idAmenda,
                         "PV-" + idAmenda,
-                        "2024-05-" + (10 + j),
+                        "2026-05-" + (10 + j),
                         suma,
                         "S-a constatat incalcarea normelor privind " + tip.toString(),
                         tip,
@@ -65,7 +65,6 @@ public class DataInitializer {
                 // Simulam ca unele amenzi sunt deja platite pentru raportul adminului
                 if ((i + j) % 3 == 0) {
                     amenda.setStatus("PLATIT");
-                    amenda.setSumaDePlata(0);
                 }
             }
 
