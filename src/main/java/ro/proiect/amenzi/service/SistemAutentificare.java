@@ -13,45 +13,56 @@ public class SistemAutentificare {
 
     public SistemAutentificare() {
         this.utilizatori = new ArrayList<>();
-        incarcaDateDeTest();
+        incarcaUtilizatoriDefault();
+    }
+
+    private void incarcaUtilizatoriDefault() {
+        utilizatori.add(new Administrator(1, "admin@sistem.ro", "admin123", "SuperAdmin"));
+        utilizatori.add(new Politist(10, "politist@sistem.ro", "pol123", 101, "Sectia 1", "Inspector"));
+    }
+
+
+    public Utilizator autentificareUser(String email, String parola) {
+        for (Utilizator u : utilizatori) {
+            if (u.getEmail().equals(email) && u.getParola().equals(parola)) {
+                return u;
+            }
+        }
+        return null;
     }
 
     public List<Utilizator> getUtilizatori() {
         return utilizatori;
     }
 
-    public void setUtilizatori(List<Utilizator> utilizatori) {
-        this.utilizatori = utilizatori;
-    }
-
-    public void adaugaUtilizator(Utilizator u) {
-        if (u != null) {
-            utilizatori.add(u);
-            System.out.println("Utilizator adaugat cu succes.");
-        }
-    }
-
-    public boolean stergePolitist(Integer codPolitist) {
-        return utilizatori.removeIf(u -> u instanceof Politist && ((Politist) u).getCodPolitist().equals(codPolitist));
-    }
-
-
-    public Utilizator autentificareUser(String email, String parola) {
-        for (Utilizator u : utilizatori) {
-            if (u.autentificare(email, parola)) {
-                System.out.println("Autentificare reusita pentru: " + email);
-                return u;
+    public boolean adaugaUtilizator(Utilizator u) {
+        // Verificam daca email-ul este deja folosit
+        for(Utilizator existent : utilizatori) {
+            if(existent.getEmail().equalsIgnoreCase(u.getEmail())) {
+                System.out.println("Eroare: Email-ul este deja inregistrat.");
+                return false;
             }
         }
-        System.out.println("Eroare: Email sau parola incorecte!");
-        return null;
+        return utilizatori.add(u);
     }
 
-    private void incarcaDateDeTest() {
-        Administrator admin = new Administrator(1, "admin@sistem.ro", "admin123", "SuperAdmin");
-        Politist politist = new Politist(2, "politist@sistem.ro", "pol123", 1001, "Sectia 1", "Agent");
+    public boolean stergeUtilizatorDupaCod(int codPolitist) {
+        return utilizatori.removeIf(u ->
+                u instanceof Politist && ((Politist) u).getCodPolitist() == codPolitist
+        );
+    }
 
-        utilizatori.add(admin);
-        utilizatori.add(politist);
+    public boolean modificaPolitist(Integer codPolitist, String gradNou, String sectieNoua) {
+        for (Utilizator u : utilizatori) {
+            if (u instanceof Politist) {
+                Politist p = (Politist) u;
+                if (p.getCodPolitist().equals(codPolitist)) {
+                    p.setGrad(gradNou);
+                    p.setSectie(sectieNoua);
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
