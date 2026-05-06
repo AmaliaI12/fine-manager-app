@@ -18,6 +18,7 @@ public class ConsoleApp {
         this.sistemAutentificare = new SistemAutentificare();
         this.sistemAmenzi = new SistemAmenzi();
         this.scanner = new Scanner(System.in);
+        main.java.ro.proiect.amenzi.DataInitializer.initializeazaDateTest(sistemAutentificare, sistemAmenzi);
     }
 
     public void start() {
@@ -134,6 +135,7 @@ public class ConsoleApp {
                 case "4":
                     System.out.print("ID: ");
                     int id = scanner.nextInt();
+                    scanner.nextLine();
                     System.out.print("Email: ");
                     String email = scanner.nextLine();
                     System.out.print("Parola: ");
@@ -371,34 +373,34 @@ public class ConsoleApp {
                             main.java.ro.proiect.amenzi.model.enums.TipContraventie tip =
                                     main.java.ro.proiect.amenzi.model.enums.TipContraventie.values()[tipIdx - 1];
 
-                            Amenda noua = new Amenda(id, serie, "2024-05-21", suma, desc, tip, politist.getCodPolitist());
+                            Amenda noua = new Amenda(id, serie, "2026-05-21", suma, desc, tip, politist.getCodPolitist());
                             if (politist.emiteAmenda(noua, cont, sistemAmenzi)) {
-                                System.out.println("Amendă emisă cu succes!");
+                                System.out.println("Amenda emisa cu succes!");
                             }
                         } catch (Exception e) {
                             System.out.println("Eroare la introducere: " + e.getMessage());
                         }
-                    } else System.out.println("Contravenientul nu există în sistem!");
+                    } else System.out.println("Contravenientul nu exista în sistem!");
                     break;
 
                 case "4":
                     System.out.print("CNP Proprietar: ");
                     Contravenient prop = politist.cautaContravenient(scanner.nextLine(), sistemAmenzi);
                     if (prop != null) {
-                        System.out.print("Nr. Înmatriculare: ");
+                        System.out.print("Nr. inmatriculare: ");
                         String nr = scanner.nextLine();
-                        System.out.print("Marcă: ");
+                        System.out.print("Marca: ");
                         String marca = scanner.nextLine();
                         System.out.print("Model: ");
                         String mod = scanner.nextLine();
-                        System.out.print("Serie Șasiu: ");
+                        System.out.print("Serie sasiu: ");
                         String sasiu = scanner.nextLine();
 
                         Vehicul vNou = new Vehicul(nr, marca, mod, sasiu);
                         if (politist.inregistrareVehicul(vNou, prop, sistemAmenzi)) {
-                            System.out.println("Vehicul înregistrat cu succes pe numele contravenientului.");
+                            System.out.println("Vehicul inregistrat cu succes pe numele contravenientului.");
                         }
-                    } else System.out.println("Contravenient negăsit.");
+                    } else System.out.println("Contravenient negasit.");
                     break;
 
                 case "0":
