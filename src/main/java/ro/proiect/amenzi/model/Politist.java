@@ -1,6 +1,6 @@
 package main.java.ro.proiect.amenzi.model;
 
-import java.util.ArrayList;
+import main.java.ro.proiect.amenzi.service.SistemAmenzi;
 import java.util.List;
 
 public class Politist extends Utilizator {
@@ -16,46 +16,29 @@ public class Politist extends Utilizator {
         this.grad = grad;
     }
 
-    public Integer getCodPolitist() {
-        return codPolitist;
+    // Getteri
+    public Integer getCodPolitist() { return codPolitist; }
+    public String getSectie() { return sectie; }
+    public String getGrad() { return grad; }
+    public void setSectie(String s) { this.sectie = s; }
+    public void setGrad(String g) { this.grad = g; }
+
+
+    public Contravenient cautaContravenient(String cnp, SistemAmenzi sistem) {
+        return sistem.cautaContravenient(cnp);
     }
 
-    public void setCodPolitist(Integer codPolitist) {
-        this.codPolitist = codPolitist;
-    }
-
-    public String getSectie() {
-        return sectie;
-    }
-
-    public void setSectie(String sectie) {
-        this.sectie = sectie;
-    }
-
-    public String getGrad() {
-        return grad;
-    }
-
-    public void setGrad(String grad) {
-        this.grad = grad;
-    }
-
-
-    public Contravenient cautaContravenient(String cnp) {
-        return null;
-    }
-
-    public boolean emitereAmenda(Amenda a) {
+    public boolean emiteAmenda(Amenda a, Contravenient c, SistemAmenzi sistem) {
         a.setCodPolitist(this.codPolitist);
-        System.out.println("Amenda a fost emisa de politistul: " + this.codPolitist);
-        return true;
+        return sistem.inregistreazaAmenda(a, c);
     }
 
-    public List<Amenda> vizualizareIstoric(String cnp) {
-        return new ArrayList<>();
+    public List<Amenda> vizualizareIstoric(String cnp, SistemAmenzi sistem) {
+        Contravenient c = sistem.cautaContravenient(cnp);
+        return (c != null) ? c.getListaAmenzi() : null;
     }
 
-    public boolean inregistrareVehicul(Vehicul v) {
-        return true;
+    public boolean inregistrareVehicul(Vehicul v, Contravenient c, SistemAmenzi sistem) {
+        return sistem.asociazaVehiculContravenient(v, c);
     }
 }

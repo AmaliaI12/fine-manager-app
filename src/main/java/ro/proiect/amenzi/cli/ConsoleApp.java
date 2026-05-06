@@ -61,6 +61,8 @@ public class ConsoleApp {
                 meniuAdministrator((Administrator) utilizatorLogat);
             } else if (utilizatorLogat instanceof Politist) {
                 meniuPolitist((Politist) utilizatorLogat);
+            } else if (utilizatorLogat instanceof Contravenient) {
+                meniuContravenient((Contravenient) utilizatorLogat);
             }
         }
     }
@@ -70,7 +72,7 @@ public class ConsoleApp {
         File ultimulRaportGenerat = null;
 
         while (inMeniuAdmin) {
-            System.out.println("\n========= PANOU CONTROL ADMINISTRATOR =========");
+            System.out.println("\n========= MENIU ADMINISTRATOR =========");
             System.out.println("1.  Generare Raport Incasari (Fisier)");
             System.out.println("2.  Actualizare/Semnare Raport existent");
             System.out.println("-----------------------------------------------");
@@ -82,6 +84,10 @@ public class ConsoleApp {
             System.out.println("7.  Cautare Politist (dupa Cod)");
             System.out.println("8.  Adaugare Politist nou");
             System.out.println("9.  Stergere Politist");
+            System.out.println("-----------------------------------------------");
+            System.out.println("10. Modificare date Contravenient (Nume/Adresa)");
+            System.out.println("11. Modificare date Politist (Grad/Sectie)");
+            System.out.println("12. Vizualizare si Solutionare Contestatii");
             System.out.println("-----------------------------------------------");
             System.out.println("0.  Deconectare");
             System.out.print("Selectati o optiune: ");
@@ -126,12 +132,22 @@ public class ConsoleApp {
                     break;
 
                 case "4":
-                    System.out.print("CNP: "); String cnpNou = scanner.nextLine();
-                    System.out.print("Nume: "); String nume = scanner.nextLine();
-                    System.out.print("Prenume: "); String prenume = scanner.nextLine();
-                    System.out.print("Adresa: "); String adresa = scanner.nextLine();
+                    System.out.print("ID: ");
+                    int id = scanner.nextInt();
+                    System.out.print("Email: ");
+                    String email = scanner.nextLine();
+                    System.out.print("Parola: ");
+                    String parola = scanner.nextLine();
+                    System.out.print("CNP: ");
+                    String cnpNou = scanner.nextLine();
+                    System.out.print("Nume: ");
+                    String nume = scanner.nextLine();
+                    System.out.print("Prenume: ");
+                    String prenume = scanner.nextLine();
+                    System.out.print("Adresa: ");
+                    String adresa = scanner.nextLine();
 
-                    Contravenient nouContravenient = new Contravenient(cnpNou, nume, prenume, adresa);
+                    Contravenient nouContravenient = new Contravenient(id, email, parola, cnpNou, nume, prenume, adresa);
                     if (admin.adaugaContravenient(nouContravenient, sistemAmenzi)) {
                         System.out.println("Contravenientul a fost adaugat in baza de date.");
                     }
@@ -198,11 +214,16 @@ public class ConsoleApp {
 
                 case "8":
                     try {
-                        System.out.print("Email: "); String emailP = scanner.nextLine();
-                        System.out.print("Parola: "); String passP = scanner.nextLine();
-                        System.out.print("Cod Politist: "); int cp = Integer.parseInt(scanner.nextLine());
-                        System.out.print("Sectie: "); String sectie = scanner.nextLine();
-                        System.out.print("Grad: "); String grad = scanner.nextLine();
+                        System.out.print("Email: ");
+                        String emailP = scanner.nextLine();
+                        System.out.print("Parola: ");
+                        String passP = scanner.nextLine();
+                        System.out.print("Cod Politist: ");
+                        int cp = Integer.parseInt(scanner.nextLine());
+                        System.out.print("Sectie: ");
+                        String sectie = scanner.nextLine();
+                        System.out.print("Grad: ");
+                        String grad = scanner.nextLine();
 
                         Politist pNou = new Politist(cp, emailP, passP, cp, sectie, grad);
                         if (admin.adaugaPolitist(pNou, sistemAutentificare.getUtilizatori())) {
@@ -227,6 +248,57 @@ public class ConsoleApp {
                     }
                     break;
 
+                case "10":
+                    System.out.print("CNP Contravenient de modificat: ");
+                    String cnpM = scanner.nextLine();
+                    if (sistemAmenzi.cautaContravenient(cnpM) != null) {
+                        System.out.print("Nume nou: "); String numeN = scanner.nextLine();
+                        System.out.print("Prenume nou: "); String prenumeN = scanner.nextLine();
+                        System.out.print("Adresa noua: "); String adresaN = scanner.nextLine();
+
+                        if (admin.modificaDateContravenient(sistemAmenzi, cnpM, numeN, prenumeN, adresaN)) {
+                            System.out.println("Datele contravenientului au fost actualizate!");
+                        }
+                    } else System.out.println("Contravenientul nu a fost gasit.");
+                    break;
+
+                case "11":
+                    System.out.print("Cod Politist de modificat: ");
+                    try {
+                        int codM = Integer.parseInt(scanner.nextLine());
+                        if (admin.cautaPolitist(codM, sistemAutentificare.getUtilizatori()) != null) {
+                            System.out.print("Grad nou: "); String gradN = scanner.nextLine();
+                            System.out.print("Sectie noua: "); String sectieN = scanner.nextLine();
+
+                            if (admin.modificaDatePolitist(sistemAutentificare, codM, gradN, sectieN)) {
+                                System.out.println("Datele politistului au fost actualizate!");
+                            }
+                        } else System.out.println("Politistul nu a fost gasit.");
+                    } catch (NumberFormatException e) {
+                        System.out.println("Codul trebuie sa fie un numar.");
+                    }
+                    break;
+
+                case "12":
+                    List<Contestatie> listaC = admin.vizualizareContestatii(sistemAmenzi);
+                    if (listaC.isEmpty()) {
+                        System.out.println("Nu exista contestatii depuse.");
+                    } else {
+                        System.out.println("\n--- LISTA CONTESTATII IN ASTEPTARE ---");
+                        for (Contestatie contest : listaC) {
+                            System.out.println("ID: " + contest.getIdContestatie() + " | Status: " + contest.getStatus());
+                        }
+
+                        System.out.print("\nIntroduceti ID Contestatie pentru solutionare (sau 0 pentru inapoi): ");
+                        int idC = Integer.parseInt(scanner.nextLine());
+                        if (idC != 0) {
+                            System.out.print("Decizie (APROBATA/RESPINSA): ");
+                            String decizie = scanner.nextLine().toUpperCase();
+                            admin.solutioneazaContestatie(idC, decizie, sistemAmenzi);
+                        }
+                    }
+                    break;
+
                 case "0":
                     admin.deconectare();
                     inMeniuAdmin = false;
@@ -239,32 +311,163 @@ public class ConsoleApp {
     }
 
     private void meniuPolitist(Politist politist) {
-        boolean inMeniuPolitist = true;
-        while (inMeniuPolitist) {
-            System.out.println("\n--- Meniu Politist (" + politist.getGrad() + " - " + politist.getSectie() + ") ---");
-            System.out.println("1. Cautare contravenient dupa CNP");
-            System.out.println("2. Vizualizare istoric amenzi contravenient");
+        boolean inMeniuPol = true;
+
+        while (inMeniuPol) {
+            System.out.println("\n========= MENIU POLITIST =========");
+            System.out.println("Polițist: " + politist.getGrad() + " | Cod: " + politist.getCodPolitist());
+            System.out.println("-------------------------------------------");
+            System.out.println("1. Căutare Contravenient și Vehicule");
+            System.out.println("2. Vizualizare Istoric Amenzi (după CNP)");
+            System.out.println("3. Emitere Amendă Nouă");
+            System.out.println("4. Înregistrare Vehicul pe Contravenient");
             System.out.println("0. Deconectare");
-            System.out.print("Alegeti o optiune: ");
+            System.out.print("Opțiune: ");
 
             String optiune = scanner.nextLine();
 
             switch (optiune) {
                 case "1":
-                    System.out.print("Introduceti CNP-ul: ");
-                    String cnpCautat = scanner.nextLine();
-                    // Apelam sistemul pentru a gasi datele
-                    if (sistemAmenzi.cautaContravenient(cnpCautat) != null) {
-                        System.out.println("Contravenient gasit in baza de date.");
-                    }
+                    System.out.print("Introduceți CNP: ");
+                    Contravenient c = politist.cautaContravenient(scanner.nextLine(), sistemAmenzi);
+                    if (c != null) {
+                        System.out.println("Nume: " + c.getNume() + " " + c.getPrenume());
+                        System.out.println("Vehicule deținute:");
+                        for (Vehicul v : c.getListaVehicule()) {
+                            System.out.println(" - " + v.getMarca() + " [" + v.getNrInmatriculare() + "]");
+                        }
+                    } else System.out.println("Contravenient negăsit.");
                     break;
+
                 case "2":
-                    System.out.println("Functionalitate in curs de implementare...");
+                    System.out.print("Introduceți CNP: ");
+                    List<Amenda> istoric = politist.vizualizareIstoric(scanner.nextLine(), sistemAmenzi);
+                    if (istoric != null) {
+                        if (istoric.isEmpty()) System.out.println("Nu are amenzi în istoric.");
+                        else {
+                            for (Amenda a : istoric) {
+                                System.out.println("ID: " + a.getIdAmenda() + " | Sumă: " + a.getSumaDePlata() + " | Status: " + a.getStatus());
+                            }
+                        }
+                    } else System.out.println("Contravenient negăsit.");
                     break;
+
+                case "3":
+                    System.out.print("CNP Contravenient: ");
+                    Contravenient cont = politist.cautaContravenient(scanner.nextLine(), sistemAmenzi);
+                    if (cont != null) {
+                        try {
+                            System.out.print("ID Amendă (unic): ");
+                            int id = Integer.parseInt(scanner.nextLine());
+                            System.out.print("Serie PV: ");
+                            String serie = scanner.nextLine();
+                            System.out.print("Suma inițială: ");
+                            double suma = Double.parseDouble(scanner.nextLine());
+                            System.out.print("Descriere faptă: ");
+                            String desc = scanner.nextLine();
+
+                            System.out.println("Tip: 1.Viteză, 2.Documente, 3.Comportament, 4.Parcare");
+                            int tipIdx = Integer.parseInt(scanner.nextLine());
+                            main.java.ro.proiect.amenzi.model.enums.TipContraventie tip =
+                                    main.java.ro.proiect.amenzi.model.enums.TipContraventie.values()[tipIdx - 1];
+
+                            Amenda noua = new Amenda(id, serie, "2024-05-21", suma, desc, tip, politist.getCodPolitist());
+                            if (politist.emiteAmenda(noua, cont, sistemAmenzi)) {
+                                System.out.println("Amendă emisă cu succes!");
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Eroare la introducere: " + e.getMessage());
+                        }
+                    } else System.out.println("Contravenientul nu există în sistem!");
+                    break;
+
+                case "4":
+                    System.out.print("CNP Proprietar: ");
+                    Contravenient prop = politist.cautaContravenient(scanner.nextLine(), sistemAmenzi);
+                    if (prop != null) {
+                        System.out.print("Nr. Înmatriculare: ");
+                        String nr = scanner.nextLine();
+                        System.out.print("Marcă: ");
+                        String marca = scanner.nextLine();
+                        System.out.print("Model: ");
+                        String mod = scanner.nextLine();
+                        System.out.print("Serie Șasiu: ");
+                        String sasiu = scanner.nextLine();
+
+                        Vehicul vNou = new Vehicul(nr, marca, mod, sasiu);
+                        if (politist.inregistrareVehicul(vNou, prop, sistemAmenzi)) {
+                            System.out.println("Vehicul înregistrat cu succes pe numele contravenientului.");
+                        }
+                    } else System.out.println("Contravenient negăsit.");
+                    break;
+
                 case "0":
                     politist.deconectare();
-                    inMeniuPolitist = false;
+                    inMeniuPol = false;
                     break;
+
+                default:
+                    System.out.println("Opțiune invalidă.");
+            }
+        }
+    }
+
+    private void meniuContravenient(Contravenient c) {
+        boolean inMeniuCon = true;
+        while (inMeniuCon) {
+            System.out.println("\n========= MENIU CETATEAN (" + c.getNume() + " " + c.getPrenume() + ") =========");
+            System.out.println("1. Vizualizare Amenzi Proprii");
+            System.out.println("2. Plateste o Amenda");
+            System.out.println("3. Depune Contestatie");
+            System.out.println("0. Deconectare");
+            System.out.print("Optiune: ");
+
+            String opt = scanner.nextLine();
+            switch (opt) {
+                case "1":
+                    List<Amenda> amenzi = c.vizualizareAmenzi();
+                    if (amenzi.isEmpty()) System.out.println("Nu aveti amenzi inregistrate.");
+                    else {
+                        for (Amenda a : amenzi) {
+                            System.out.println("ID: " + a.getIdAmenda() + " | Suma: " + a.getSumaDePlata() + " | Status: " + a.getStatus());
+                        }
+                    }
+                    break;
+
+                case "2":
+                    System.out.print("Introduceti ID-ul amenzii de platit: ");
+                    try {
+                        int id = Integer.parseInt(scanner.nextLine());
+                        System.out.print("Metoda plata (CARD/TRANSFER): ");
+                        String metoda = scanner.nextLine();
+                        if (c.platesteAmenda(id, metoda, sistemAmenzi)) {
+                            System.out.println("Plata a fost efectuata cu succes!");
+                        } else {
+                            System.out.println("Eroare: Amenda nu a fost gasita sau suma este incorecta.");
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Eroare la procesarea platii.");
+                    }
+                    break;
+
+                case "3":
+                    System.out.print("Introduceti ID-ul amenzii pentru contestare: ");
+                    try {
+                        int idContest = Integer.parseInt(scanner.nextLine());
+                        System.out.print("Motivul contestatiei: ");
+                        String motiv = scanner.nextLine();
+                        c.depunereContestatie(idContest, motiv, sistemAmenzi);
+                        System.out.println("Contestatia a fost trimisa spre analiza.");
+                    } catch (Exception e) {
+                        System.out.println("Eroare la depunerea contestatiei.");
+                    }
+                    break;
+
+                case "0":
+                    c.deconectare();
+                    inMeniuCon = false;
+                    break;
+
                 default:
                     System.out.println("Optiune invalida.");
             }

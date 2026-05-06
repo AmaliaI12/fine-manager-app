@@ -1,6 +1,8 @@
 package main.java.ro.proiect.amenzi.model;
 
 import main.java.ro.proiect.amenzi.service.SistemAmenzi;
+import main.java.ro.proiect.amenzi.service.SistemAutentificare;
+
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -70,6 +72,10 @@ public class Administrator extends Utilizator {
         return sistem.stergeContravenient(cnp);
     }
 
+    public boolean modificaDateContravenient(SistemAmenzi sistem, String cnp, String nume, String prenume, String adresa) {
+        return sistem.modificaContravenient(cnp, nume, prenume, adresa);
+    }
+
     public Politist cautaPolitist(Integer cod, List<Utilizator> utilizatori) {
         for (Utilizator u : utilizatori) {
             if (u instanceof Politist && ((Politist) u).getCodPolitist().equals(cod)) {
@@ -87,6 +93,25 @@ public class Administrator extends Utilizator {
     public boolean stergePolitist(Integer cod, List<Utilizator> utilizatori) {
         Politist p = cautaPolitist(cod, utilizatori);
         if (p != null) return utilizatori.remove(p);
+        return false;
+    }
+
+    public boolean modificaDatePolitist(SistemAutentificare sistemAuth, Integer cod, String grad, String sectie) {
+        return sistemAuth.modificaPolitist(cod, grad, sectie);
+    }
+
+    public List<Contestatie> vizualizareContestatii(SistemAmenzi sistem) {
+        return sistem.getToateContestatiile();
+    }
+
+    public boolean solutioneazaContestatie(int idContestatie, String decizie, SistemAmenzi sistem) {
+        Contestatie c = sistem.cautaContestatieDupaId(idContestatie);
+        if (c != null) {
+            // Statusul poate fi "APROBATA" (se anuleaza amenda) sau "RESPINSA" (ramane de plata)
+            c.setStatus(decizie);
+            System.out.println("Contestatia " + idContestatie + " a fost " + decizie);
+            return true;
+        }
         return false;
     }
 }
