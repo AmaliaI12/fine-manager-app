@@ -13,14 +13,7 @@ public class SistemAutentificare {
 
     public SistemAutentificare() {
         this.utilizatori = new ArrayList<>();
-        incarcaUtilizatoriDefault();
     }
-
-    private void incarcaUtilizatoriDefault() {
-        utilizatori.add(new Administrator(1, "admin@sistem.ro", "admin123", "SuperAdmin"));
-        utilizatori.add(new Politist(10, "politist@sistem.ro", "pol123", 101, "Sectia 1", "Inspector"));
-    }
-
 
     public Utilizator autentificareUser(String email, String parola) {
         for (Utilizator u : utilizatori) {
