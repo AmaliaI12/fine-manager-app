@@ -29,6 +29,12 @@ public class Politist extends Utilizator {
     }
 
     public boolean emiteAmenda(Amenda a, Contravenient c, SistemAmenzi sistem) {
+        // Adaugam verificarea pentru obiect null
+        if (a == null) {
+            System.out.println("Eroare: Nu se poate emite o amenda invalida (obiect null).");
+            return false;
+        }
+
         a.setCodPolitist(this.codPolitist);
         return sistem.inregistreazaAmenda(a, c);
     }
